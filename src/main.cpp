@@ -27,6 +27,7 @@ SOFTWARE.
 #include "Arduino.h"
 #include <WiFi.h>
 #include <esp_system.h>
+#include <esp_netif.h>
 #include <SPI.h>
 #include <ArduinoJson.h>
 #include <FS.h>
@@ -156,6 +157,12 @@ unsigned long wiFiUptimeMillis = 0;
 
 void setup()
 {
+	// Start the TCP/IP stack before anything opens a socket. The ESP8266 has it running
+	// from boot, but on the ESP32 it is normally only started together with WiFi, and
+	// AsyncWebServer::begin() (called before setupWifi) would otherwise assert with
+	// "tcpip_api_call ... Invalid mbox". Calling it again later (from WiFi) is harmless.
+	esp_netif_init();
+
 #ifdef DEBUG
 	Serial.begin(115200);
 	Serial.println();
