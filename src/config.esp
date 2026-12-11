@@ -1,6 +1,10 @@
 bool loadConfiguration(Config &config)
 {
-	File configFile = LittleFS.open("/config.json", "r");
+	File configFile;
+	if (LittleFS.exists("/config.json"))
+	{
+		configFile = LittleFS.open("/config.json", "r");
+	}
 	if (!configFile)
 	{
 #ifdef DEBUG
